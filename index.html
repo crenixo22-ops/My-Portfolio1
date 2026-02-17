@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crenixo Portfolio | Visual Synthesis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;700;900&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #030308;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #030308; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+
+        /* Typewriter Animation Classes */
+        .typewriter-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .typewriter-char.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        canvas { display: block; width: 100% !important; height: auto !important; }
+        .canvas-container { 
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .skill-bar-container { height: 1px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+        .skill-bar { height: 100%; background: #10b981; width: 0; transition: width 1.5s ease-out; box-shadow: 0 0 15px rgba(16,185,129,0.3); }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div id="progress-bar" class="fixed top-0 left-0 h-[2px] bg-emerald-500 z-[100] w-0 transition-all duration-100"></div>
+
+    <!-- Background Canvas -->
+    <div id="three-bg" class="fixed inset-0 -z-10"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 py-6 md:py-8 px-6 md:px-16 flex justify-between items-center backdrop-blur-md bg-black/10">
+        <div class="text-lg md:text-xl font-light tracking-[0.6em] text-white uppercase">
+            CRENIXO<span class="text-emerald-500 font-black">.</span>
+        </div>
+        <div class="hidden md:flex gap-16 items-center text-[10px] font-black tracking-[0.4em] uppercase text-slate-400">
+            <a href="#work" class="hover:text-emerald-400 transition-colors">Portfolios</a>
+            <a href="#about" class="hover:text-emerald-400 transition-colors">Philosophy</a>
+            <a href="#contact" class="px-8 py-2.5 border border-white/10 hover:border-emerald-500/50 rounded-full transition-all text-white uppercase tracking-widest font-black">Inquire</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex flex-col justify-center px-6 md:px-16 pt-32 pb-10">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="z-10 text-center lg:text-left">
+                <div class="flex items-center justify-center lg:justify-start gap-3 mb-8">
+                    <div class="w-10 h-[1px] bg-emerald-500"></div>
+                    <span class="text-emerald-500 text-[10px] font-black uppercase tracking-[0.4em]">Visual Synthesis Studio</span>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-light mb-10 leading-[0.9] tracking-tighter text-white">
+                    <span class="autotype block" data-text="Visual"></span>
+                    <!-- Resized Architecture -->
+                    <span class="autotype italic font-serif text-emerald-500/80 block text-5xl md:text-7xl" data-text="Architecture" data-delay="400"></span>
+                </h1>
+                <p class="text-base md:text-lg text-slate-400 mb-12 max-w-lg mx-auto lg:mx-0 leading-relaxed font-light">
+                    Elevating brands through high-end cinematic edits, matchcut synthesis, and expert AI design. Precision in every frame.
+                </p>
+                <div class="flex flex-wrap justify-center lg:justify-start gap-10 items-center">
+                    <a href="#work" class="text-white text-xs font-black uppercase tracking-[0.4em] flex items-center gap-4 group">
+                        Exploration <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                    </a>
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-500">Live</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center lg:block lg:scale-125 lg:translate-x-10">
+                <div id="workstation-hero" class="canvas-container aspect-square"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 md:py-40 px-6 md:px-16 bg-black/20">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 lg:gap-32 items-center">
+            <div class="rounded-[48px] md:rounded-[64px] border border-white/5 overflow-hidden backdrop-blur-3xl bg-white/5 shadow-2xl aspect-square order-2 lg:order-1">
+                <div id="workstation-about" class="w-full h-full"></div>
+            </div>
+
+            <div class="order-1 lg:order-2">
+                <h2 class="text-4xl md:text-6xl font-light mb-12 tracking-tighter text-white uppercase">
+                    <span class="autotype block" data-text="The Aesthetic"></span>
+                    <!-- Resized Philosophy -->
+                    <span class="autotype text-emerald-500 italic font-serif text-4xl md:text-6xl block" data-text="Philosophy" data-delay="500"></span>
+                </h2>
+                <p class="text-base md:text-lg text-slate-500 mb-12 font-light leading-relaxed max-w-xl">
+                    Crenixo operates at the intersection of cinematic emotion and functional architecture. Every project is synthesized to dominate the attention economy with matchcut precision and AI-driven excellence.
+                </p>
+                <div class="space-y-10">
+                    <div class="skill-item">
+                        <div class="flex justify-between text-[10px] font-black uppercase tracking-[0.3em] mb-4 text-slate-400">
+                            <span>Visual Storytelling</span>
+                            <span class="text-emerald-500">98%</span>
+                        </div>
+                        <div class="skill-bar-container"><div class="skill-bar" data-level="98%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="flex justify-between text-[10px] font-black uppercase tracking-[0.3em] mb-4 text-slate-400">
+                            <span>Matchcut Synthesis</span>
+                            <span class="text-emerald-500">94%</span>
+                        </div>
+                        <div class="skill-bar-container"><div class="skill-bar" data-level="94%"></div></div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="flex justify-between text-[10px] font-black uppercase tracking-[0.3em] mb-4 text-slate-400">
+                            <span>AI Generative Art</span>
+                            <span class="text-emerald-500">96%</span>
+                        </div>
+                        <div class="skill-bar-container"><div class="skill-bar" data-level="96%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="py-24 md:py-40 px-6 md:px-16">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-5xl md:text-9xl font-light tracking-tighter text-white uppercase mb-20 md:mb-32">
+                <span class="autotype block" data-text="Curated"></span>
+                <span class="autotype italic font-serif text-emerald-500 block" data-text="Exhibition" data-delay="400"></span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="project-grid">
+                <!-- Projects will be injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 md:py-40 px-6 md:px-16">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-5xl md:text-9xl font-light mb-16 tracking-tighter text-white uppercase italic font-serif">Contact</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <a href="mailto:crenixo22@gmail.com" class="p-10 md:p-16 rounded-[40px] md:rounded-[48px] border border-white/5 bg-white/5 backdrop-blur-3xl hover:border-emerald-500/30 transition-all group overflow-hidden">
+                    <i data-lucide="mail" class="text-emerald-500 mx-auto mb-8 w-8 h-8 md:w-10 md:h-10 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="text-white text-lg md:text-xl font-light mb-2 tracking-widest uppercase text-xs">Email</h3>
+                    <p class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em]">crenixo22@gmail.com</p>
+                </a>
+                <a href="https://wa.me/8801304964784" target="_blank" class="p-10 md:p-16 rounded-[40px] md:rounded-[48px] border border-white/5 bg-white/5 backdrop-blur-3xl hover:border-emerald-500/30 transition-all group overflow-hidden">
+                    <i data-lucide="message-square" class="text-emerald-500 mx-auto mb-8 w-8 h-8 md:w-10 md:h-10 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="text-white text-lg md:text-xl font-light mb-2 tracking-widest uppercase text-xs">WhatsApp</h3>
+                    <p class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em]">+8801304964784</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-20 md:py-24 px-8 md:px-16 border-t border-white/5 bg-black">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
+            <div class="text-xl md:text-2xl font-light tracking-[0.8em] text-white uppercase">CRENIXO<span class="text-emerald-500 font-black">.</span></div>
+            <div class="flex gap-12 md:gap-16">
+                <a href="https://www.instagram.com/crexo65/#" target="_blank" class="text-slate-500 hover:text-white transition-colors uppercase text-xs font-bold tracking-widest">Instagram</a>
+                <a href="https://youtube.com/@spinosync?si=o6mtKniqyoeFOWse" target="_blank" class="text-slate-500 hover:text-white transition-colors uppercase text-xs font-bold tracking-widest">YouTube</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA ---
+        const PROJECTS = [
+            { id: 1, title: "Vivid Dreams Cinematic", category: "Video Editing", image: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=800" },
+            { id: 2, title: "Aura Brand Concept", category: "Graphic Design", image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800" },
+            { id: 3, title: "Temporal Motion Sync", category: "Matchcut Edit", image: "https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=800" },
+            { id: 4, title: "Neural Visionary", category: "AI Expert", image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800" }
+        ];
+
+        // --- UTILS ---
+        lucide.createIcons();
+
+        // Autotype logic
+        document.querySelectorAll('.autotype').forEach(el => {
+            const text = el.getAttribute('data-text');
+            const delay = parseInt(el.getAttribute('data-delay')) || 0;
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    setTimeout(() => {
+                        text.split('').forEach((char, i) => {
+                            const span = document.createElement('span');
+                            span.textContent = char === ' ' ? '\u00A0' : char;
+                            span.className = 'typewriter-char';
+                            el.appendChild(span);
+                            setTimeout(() => span.classList.add('visible'), i * 40);
+                        });
+                    }, delay);
+                    observer.unobserve(el);
+                }
+            }, { threshold: 0.1 });
+            observer.observe(el);
+        });
+
+        // Skill bar logic
+        document.querySelectorAll('.skill-bar').forEach(bar => {
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    bar.style.width = bar.getAttribute('data-level');
+                    observer.unobserve(bar);
+                }
+            });
+            observer.observe(bar);
+        });
+
+        // Progress bar logic
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement, b = document.body, st = 'scrollTop', stH = 'scrollHeight';
+            const percent = (h[st] || b[st]) / ((h[stH] || b[stH]) - h.clientHeight) * 100;
+            const bar = document.getElementById('progress-bar');
+            if (bar) bar.style.width = percent + '%';
+        });
+
+        // --- PROJECT INJECTION ---
+        const grid = document.getElementById('project-grid');
+        PROJECTS.forEach(p => {
+            grid.innerHTML += `
+                <div class="group relative">
+                    <div class="aspect-[3/4] rounded-[32px] md:rounded-[40px] overflow-hidden mb-6 border border-white/5 bg-slate-900/40 relative">
+                        <img src="${p.image}" class="w-full h-full object-cover grayscale transition-transform duration-1000 group-hover:scale-110 group-hover:grayscale-0 opacity-50 group-hover:opacity-100" />
+                    </div>
+                    <div class="px-2">
+                        <p class="text-emerald-500 text-[9px] font-black uppercase tracking-[0.3em] mb-3">${p.category}</p>
+                        <h3 class="text-xl md:text-2xl font-light text-white tracking-tight">${p.title}</h3>
+                    </div>
+                </div>
+            `;
+        });
+
+        // --- THREE.JS WORKSTATION FACTORY ---
+        function createWorkstation(containerId, isGaming = false) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            const size = container.clientWidth || 600;
+            renderer.setSize(size, size);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            camera.position.set(6, 4, 12);
+            camera.lookAt(0, 0, 0);
+
+            const workstationGroup = new THREE.Group();
+            const loader = new THREE.TextureLoader();
+
+            // Materials
+            const matteDark = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9 });
+            const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.8, roughness: 0.2, transparent: true, opacity: 0.4 });
+
+            // Desk
+            const deskTop = new THREE.Mesh(new THREE.BoxGeometry(12, 0.15, 7), matteDark);
+            deskTop.position.y = -1.6;
+            deskTop.receiveShadow = true;
+            workstationGroup.add(deskTop);
+
+            // MONITOR SETUP
+            const monitorGroup = new THREE.Group();
+            
+            if (isGaming) {
+                // GAMING SETUP: Dual Monitors with Individual Stands
+                const createMonitor = (xOffset, rotation, imgUrl, hasStats = false) => {
+                    const mGroup = new THREE.Group();
+                    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.6, 0.1), new THREE.MeshStandardMaterial({ color: 0x050505 }));
+                    const display = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.5), new THREE.MeshStandardMaterial({ 
+                        map: loader.load(imgUrl),
+                        emissive: 0x10b981, 
+                        emissiveIntensity: 0.1 
+                    }));
+                    display.position.z = 0.06;
+                    
+                    // Stat overlay for one monitor
+                    if (hasStats) {
+                        const stats = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.2), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.4 }));
+                        stats.position.set(0.8, 0, 0.07);
+                        mGroup.add(stats);
+                    }
+
+                    // INDIVIDUAL STAND FOR EACH MONITOR
+                    const mStand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), matteDark);
+                    mStand.position.set(0, -0.8, -0.1);
+                    
+                    const mBase = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 32), matteDark);
+                    mBase.position.set(0, -1.2, -0.1);
+
+                    mGroup.add(frame, display, mStand, mBase);
+                    mGroup.position.x = xOffset;
+                    mGroup.rotation.y = rotation;
+                    return mGroup;
+                };
+
+                const leftM = createMonitor(-1.6, 0.4, "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800");
+                const rightM = createMonitor(1.6, -0.4, "https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?auto=format&fit=crop&w=800", true);
+                monitorGroup.add(leftM, rightM);
+            } else {
+                // WORK SETUP: Single Monitor with Stand
+                const monitorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.9, 0.1), new THREE.MeshStandardMaterial({ color: 0x050505 }));
+                const displayPanel = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.8), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x10b981, emissiveIntensity: 0.15 }));
+                displayPanel.position.z = 0.06;
+                
+                const uiLayer = new THREE.Group();
+                const animeTexture = loader.load("https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=800");
+                const preview = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshBasicMaterial({ map: animeTexture, transparent: true, opacity: 0.9 }));
+                preview.position.set(-0.6, 0.25, 0.07);
+                uiLayer.add(preview);
+
+                const timeline = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.45), new THREE.MeshBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.8 }));
+                timeline.position.set(0, -0.55, 0.07);
+                uiLayer.add(timeline);
+
+                const trackGroup = new THREE.Group();
+                [0x6366f1, 0x10b981, 0xf59e0b, 0x10b981, 0x6366f1].forEach((color, i) => {
+                    const track = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.1), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.7 }));
+                    track.position.set(-1 + (i * 0.45), -0.45 - (i % 2 === 0 ? 0 : 0.1), 0.08);
+                    trackGroup.add(track);
+                });
+                uiLayer.add(trackGroup);
+
+                const workStand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.8, 0.15), matteDark);
+                workStand.position.set(0, -0.8, -0.1);
+                
+                monitorGroup.add(monitorFrame, displayPanel, uiLayer, workStand);
+            }
+            
+            monitorGroup.position.y = 0.5;
+            monitorGroup.castShadow = true;
+            workstationGroup.add(monitorGroup);
+
+            // PC Tower
+            const towerGroup = new THREE.Group();
+            const towerBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.9, 1.5), glassMat);
+            const internalGlow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.7), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 2.5 }));
+            internalGlow.position.y = 0.2;
+            towerGroup.add(towerBody, internalGlow);
+            towerGroup.position.set(3.2, 0.2, -0.8);
+            towerGroup.castShadow = true;
+            workstationGroup.add(towerGroup);
+
+            // Keyboard
+            const keyboardGroup = new THREE.Group();
+            const kbBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.8), matteDark);
+            keyboardGroup.add(kbBase);
+            const keyMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a });
+            for (let x = -1.0; x <= 1.0; x += 0.2) {
+                for (let z = -0.25; z <= 0.25; z += 0.2) {
+                    const k = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.12), keyMat);
+                    k.position.set(x, 0.07, z);
+                    keyboardGroup.add(k);
+                }
+            }
+            keyboardGroup.position.set(0, -1.2, 1.2);
+            keyboardGroup.castShadow = true;
+            workstationGroup.add(keyboardGroup);
+
+            // Coffee Cup
+            const cupGroup = new THREE.Group();
+            const cupMain = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.5, 32), glassMat);
+            const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.4, 32), new THREE.MeshStandardMaterial({ color: 0x3d2b1f }));
+            liquid.position.y = -0.02;
+            const cupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 16, 32), glassMat);
+            cupHandle.position.x = 0.22;
+            
+            const steamCount = 15;
+            const steamPositions = new Float32Array(steamCount * 3);
+            for (let i = 0; i < steamCount; i++) { steamPositions[i*3+1] = Math.random(); }
+            const steamGeom = new THREE.BufferGeometry();
+            steamGeom.setAttribute('position', new THREE.BufferAttribute(steamPositions, 3));
+            const steamMaterial = new THREE.PointsMaterial({ size: 0.05, color: 0xffffff, transparent: true, opacity: 0.3 });
+            const steamPoints = new THREE.Points(steamGeom, steamMaterial);
+            steamPoints.position.y = 0.25;
+            cupGroup.add(cupMain, liquid, cupHandle, steamPoints);
+            cupGroup.position.set(-2.8, -1.35, 2.5);
+            workstationGroup.add(cupGroup);
+
+            // AESTHETIC FLOATING RING LAMP (NO VERTICAL STAND)
+            const lampGroup = new THREE.Group();
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.8 });
+            const lampRing = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.1, 16, 100), ringMat);
+            lampRing.rotation.y = Math.PI / 4;
+            lampGroup.add(lampRing);
+            lampGroup.position.set(-3.7, 1.7, -1);
+            workstationGroup.add(lampGroup);
+
+            scene.add(workstationGroup);
+
+            // Dynamic Lights
+            const lampLight = new THREE.SpotLight(0x10b981, 8, 20, Math.PI / 3, 0.6, 1.5);
+            lampLight.position.set(-3.7, 1.7, -1); 
+            lampLight.target.position.set(-2.8, -1.6, 2.5); 
+            scene.add(lampLight, lampLight.target);
+
+            const pointLight = new THREE.PointLight(0x10b981, 1.5, 20);
+            pointLight.position.set(0, 5, 6);
+            scene.add(pointLight);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.04));
+
+            let mouse = { x: 0, y: 0 };
+            let isHovered = false;
+
+            container.addEventListener('mouseenter', () => isHovered = true);
+            container.addEventListener('mouseleave', () => isHovered = false);
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                const rect = container.getBoundingClientRect();
+                const touch = e.touches[0];
+                mouse.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+                isHovered = true;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const isMobile = window.innerWidth < 768;
+                const targetScale = isMobile ? 0.55 : 1.0;
+                workstationGroup.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+                
+                const targetCamZ = isMobile ? 15 : 12;
+                camera.position.z += (targetCamZ - camera.position.z) * 0.05;
+
+                const targetInt = isHovered ? 12 : 1.5;
+                pointLight.intensity += (targetInt - pointLight.intensity) * 0.05;
+                lampLight.intensity += (isHovered ? 18 : 1.5) - lampLight.intensity * 0.05;
+
+                const hue = (mouse.x + 1) / 2;
+                const dynamicColor = new THREE.Color().setHSL(0.4 + hue * 0.3, 0.8, 0.5);
+                
+                if (isHovered) {
+                    pointLight.color.copy(dynamicColor);
+                    internalGlow.material.color.copy(dynamicColor);
+                    internalGlow.material.emissive.copy(dynamicColor);
+                    lampLight.color.copy(dynamicColor);
+                    ringMat.color.copy(dynamicColor);
+                    ringMat.emissive.copy(dynamicColor);
+                    
+                    if (isGaming) {
+                        monitorGroup.children.forEach(m => {
+                            m.children[1].material.emissive.copy(dynamicColor);
+                        });
+                    }
+                    
+                    steamMaterial.color.copy(dynamicColor).multiplyScalar(1.5);
+                }
+
+                const arr = steamPoints.geometry.attributes.position.array;
+                for (let i = 0; i < steamCount; i++) {
+                    arr[i*3+1] += 0.007;
+                    if (arr[i*3+1] > 1.2) arr[i*3+1] = 0;
+                }
+                steamPoints.geometry.attributes.position.needsUpdate = true;
+
+                lampLight.target.position.x = -2.8 + (mouse.x * 5);
+                lampLight.target.position.z = 2.5 + (mouse.y * 3);
+                workstationGroup.rotation.y += (mouse.x * 0.07 - workstationGroup.rotation.y) * 0.05;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                const newSize = container.clientWidth;
+                renderer.setSize(newSize, newSize);
+                camera.aspect = 1;
+                camera.updateProjectionMatrix();
+            });
+        }
+
+        // --- BACKGROUND THREE.JS ---
+        function initBg() {
+            const container = document.getElementById('three-bg');
+            if (!container) return;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            const particles = new THREE.BufferGeometry();
+            const count = 3000;
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 100;
+            particles.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const points = new THREE.Points(particles, new THREE.PointsMaterial({ size: 0.05, color: 0x6366f1, transparent: true, opacity: 0.1 }));
+            scene.add(points);
+            camera.position.z = 25;
+
+            function anim() {
+                requestAnimationFrame(anim);
+                points.rotation.y += 0.0005;
+                renderer.render(scene, camera);
+            }
+            anim();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        window.onload = () => {
+            initBg();
+            createWorkstation('workstation-hero', false); // Original Workstation
+            createWorkstation('workstation-about', true); // NEW Gaming Setup with Dual Stand Monitors
+        };
+    </script>
+</body>
+</html>
